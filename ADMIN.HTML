@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1XBET — Admin Control & Approval Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-main: #080d17;
+      --bg-card: #111a2e;
+      --bg-card-2: #16223c;
+      --bg-input: #070b14;
+      --primary: #1a8cff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #22d3ee;
+      --purple: #a78bfa;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 36px;
+    }
+
+    .admin-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      background: var(--bg-main);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 13, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 17px;
+    }
+
+    .admin-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .container { padding: 14px; }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 10.5px; color: var(--text-muted); }
+    .stat-val { font-size: 16px; font-weight: 900; margin-top: 4px; }
+
+    /* TABS (3 TABS: DEPOSITS / WITHDRAWALS / USERS) */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge-count {
+      background: var(--amber);
+      color: #111827;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* CARDS */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .req-item {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .req-item.wd-card {
+      border-color: rgba(251, 146, 60, 0.28);
+    }
+
+    .req-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .req-amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .req-amount.wd {
+      color: #fb923c;
+    }
+
+    .req-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .req-meta strong { color: #e2e8f0; }
+
+    .addr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #38bdf8;
+      font-family: monospace;
+      font-size: 11px;
+      word-break: break-all;
+      margin-top: 3px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .b-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .b-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .b-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-approve { background: var(--green); color: #052e16; flex: 1; }
+    .btn-reject { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-add { background: var(--primary); color: #fff; }
+    .btn-set { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .btn-profile { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.35); padding: 6px 10px; font-size: 11px; }
+
+    .search-input, .bal-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input { width: 100%; margin-bottom: 12px; }
+    .search-input:focus, .bal-input:focus { border-color: var(--primary); }
+
+    .user-row {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .user-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--cyan);
+      background: #0b1220;
+      flex-shrink: 0;
+    }
+
+    .user-info-col { flex: 1; min-width: 0; }
+    .user-name { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .vip-tag { background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 800; }
+    .user-id { font-size: 11px; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+    .user-time { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .user-bal { font-size: 16px; font-weight: 900; color: #4ade80; text-align: right; }
+
+    .bal-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bal-input { width: 90px; padding: 7px 9px; font-size: 12px; }
+
+    /* MODAL FOR USER FULL PROFILE */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      background: #111a2e;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 18px 16px 26px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detail-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+    }
+
+    .detail-box span { color: var(--text-muted); display: block; font-size: 10px; margin-bottom: 2px; }
+
+    .mini-rec {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #4ade80;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 20px 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span>1XBET ADMIN</span>
+      <span class="admin-pill">LIVE PANEL</span>
+    </div>
+    <div class="status-dot" id="rtdbStatus">
+      <i class="fa-solid fa-circle" style="font-size:7px;"></i> Firebase Connected
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-val" id="statUsers" style="color:#38bdf8;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pend. Deposit</div>
+        <div class="stat-val" id="statPendingDep" style="color:#fbbf24;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pend. Withdraw</div>
+        <div class="stat-val" id="statPendingWd" style="color:#fb923c;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Bal</div>
+        <div class="stat-val" id="statBalance" style="color:#4ade80;">$0</div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabDepositsBtn" onclick="switchTab('deposits')">
+        <i class="fa-solid fa-arrow-down"></i> Deposits <span class="badge-count" id="pendingDepBadge">0</span>
+      </button>
+      <button class="tab-btn" id="tabWithdrawalsBtn" onclick="switchTab('withdrawals')">
+        <i class="fa-solid fa-arrow-up"></i> Withdraw <span class="badge-count" id="pendingWdBadge" style="background:#fb923c;">0</span>
+      </button>
+      <button class="tab-btn" id="tabUsersBtn" onclick="switchTab('users')">
+        <i class="fa-solid fa-users"></i> Users
+      </button>
+    </div>
+
+    <!-- DEPOSITS TAB -->
+    <div id="sectionDeposits" class="panel-card">
+      <div style="font-size:13px; font-weight:800; margin-bottom:10px; color:#e2e8f0;">
+        Deposit Requests (Approve credits user balance automatically)
+      </div>
+      <div id="depositsList"><div class="empty-msg">Loading deposit requests...</div></div>
+    </div>
+
+    <!-- WITHDRAWALS TAB -->
+    <div id="sectionWithdrawals" class="panel-card" style="display:none;">
+      <div style="font-size:13px; font-weight:800; margin-bottom:10px; color:#e2e8f0;">
+        Withdrawal Requests (Reject refunds balance back to user)
+      </div>
+      <div id="withdrawalsList"><div class="empty-msg">Loading withdrawal requests...</div></div>
+    </div>
+
+    <!-- USERS TAB -->
+    <div id="sectionUsers" class="panel-card" style="display:none;">
+      <input type="text" id="userSearchInput" class="search-input" placeholder="Search user by Name, Email or 8-digit User ID..." oninput="renderUsersList()" />
+      <div id="usersList"><div class="empty-msg">Loading users...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- USER FULL PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div style="font-size:15px; font-weight:800;" id="profModalTitle">User Profile</div>
+      <button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="profModalBody"></div>
+  </div>
+</div>
+
+<!-- FIREBASE REALTIME DATABASE SDK (COMPAT) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBh-op1AMfdaMF0FvANDHL_JpOYIPmSqWE",
+    authDomain: "xbet-c2046.firebaseapp.com",
+    databaseURL: "https://xbet-c2046-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "xbet-c2046",
+    storageBucket: "xbet-c2046.firebasestorage.app",
+    messagingSenderId: "682600979154",
+    appId: "1:682600979154:web:370c5c58aebd62c873eb0b",
+    measurementId: "G-5YQHG3DJST"
+  };
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const rtdb = firebase.database();
+
+  let usersMap = {};
+  let notificationsMap = {};
+  let currentTab = 'deposits';
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._t);
+    window._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function copyAddr(txt) {
+    navigator.clipboard.writeText(txt).then(() => showToast('Wallet address copied!')).catch(() => showToast(txt));
+  }
+
+  function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('tabDepositsBtn').classList.toggle('active', tab === 'deposits');
+    document.getElementById('tabWithdrawalsBtn').classList.toggle('active', tab === 'withdrawals');
+    document.getElementById('tabUsersBtn').classList.toggle('active', tab === 'users');
+
+    document.getElementById('sectionDeposits').style.display = tab === 'deposits' ? 'block' : 'none';
+    document.getElementById('sectionWithdrawals').style.display = tab === 'withdrawals' ? 'block' : 'none';
+    document.getElementById('sectionUsers').style.display = tab === 'users' ? 'block' : 'none';
+  }
+
+  /* =========================================================
+     COLLECT ALL DEPOSIT REQUESTS (NOTIFICATIONS + USER NODES)
+     ========================================================= */
+  function getAllDepositItems() {
+    const items = [];
+    const seenKeys = new Set();
+
+    Object.entries(notificationsMap || {}).forEach(([notifKey, n]) => {
+      if (!n || (n.type && n.type !== 'DEPOSIT_REQUEST')) return;
+      const uid = String(n.userId || '');
+      const depId = n.depositId || notifKey;
+      seenKeys.add(`${uid}__${depId}`);
+      items.push({
+        notifKey,
+        uid,
+        userName: n.userName || usersMap[uid]?.name || 'User',
+        depositId: depId,
+        amount: Number(n.amount || 0),
+        method: n.method || n.network || 'USDT',
+        txId: n.txId || n.ref || '-',
+        status: n.status || 'Pending',
+        date: n.date || '-'
+      });
+    });
+
+    Object.entries(usersMap || {}).forEach(([uid, u]) => {
+      if (!u || !Array.isArray(u.deposits)) return;
+      u.deposits.forEach((d, idx) => {
+        if (!d) return;
+        const depId = d.id || `DEP-IDX-${idx}`;
+        const key = `${uid}__${depId}`;
+        if (seenKeys.has(key)) return;
+        seenKeys.add(key);
+        items.push({
+          notifKey: null,
+          depIndex: idx,
+          uid,
+          userName: u.name || 'User',
+          depositId: depId,
+          amount: Number(d.amount || 0),
+          method: d.method || 'USDT',
+          txId: d.ref || '-',
+          status: d.status || 'Pending',
+          date: d.date || '-'
+        });
+      });
+    });
+
+    items.sort((a, b) => (a.status === 'Pending' ? -1 : 1) - (b.status === 'Pending' ? -1 : 1));
+    return items;
+  }
+
+  /* =========================================================
+     COLLECT ALL WITHDRAWAL REQUESTS FROM USERS
+     ========================================================= */
+  function getAllWithdrawalItems() {
+    const items = [];
+    Object.entries(usersMap || {}).forEach(([uid, u]) => {
+      if (!u || !Array.isArray(u.withdrawals)) return;
+      u.withdrawals.forEach((w, idx) => {
+        if (!w) return;
+        items.push({
+          uid,
+          userName: u.name || 'User',
+          wdIndex: idx,
+          wdId: w.id || `WD-${idx}`,
+          method: w.method || 'USDT',
+          address: w.address || '-',
+          amount: Number(w.amount || 0),
+          status: w.status || 'Pending',
+          date: w.date || '-'
+        });
+      });
+    });
+
+    items.sort((a, b) => (a.status === 'Pending' ? -1 : 1) - (b.status === 'Pending' ? -1 : 1));
+    return items;
+  }
+
+  function updateStats() {
+    const usersArr = Object.values(usersMap || {}).filter(Boolean);
+    const allDeps = getAllDepositItems();
+    const allWds = getAllWithdrawalItems();
+
+    const pendingDepCount = allDeps.filter(d => d.status === 'Pending').length;
+    const pendingWdCount = allWds.filter(w => w.status === 'Pending').length;
+    const totalBal = usersArr.reduce((sum, u) => sum + Number(u.balance || 0), 0);
+
+    document.getElementById('statUsers').textContent = usersArr.length;
+    document.getElementById('statPendingDep').textContent = pendingDepCount;
+    document.getElementById('statPendingWd').textContent = pendingWdCount;
+    document.getElementById('pendingDepBadge').textContent = pendingDepCount;
+    document.getElementById('pendingWdBadge').textContent = pendingWdCount;
+    document.getElementById('statBalance').textContent = `$${totalBal.toFixed(0)}`;
+  }
+
+  /* =========================================================
+     RENDER & HANDLE DEPOSITS
+     ========================================================= */
+  function renderDepositsList() {
+    const container = document.getElementById('depositsList');
+    const items = getAllDepositItems();
+
+    if (!items.length) {
+      container.innerHTML = `<div class="empty-msg">No deposit requests found in Firebase.</div>`;
+      return;
+    }
+
+    container.innerHTML = items.map((item, idx) => {
+      const stClass = item.status === 'Approved' ? 'b-approved' : (item.status === 'Rejected' ? 'b-rejected' : 'b-pending');
+      const isPending = item.status === 'Pending';
+
+      return `
+        <div class="req-item">
+          <div class="req-top">
+            <div>
+              <div class="req-amount">+$${item.amount.toFixed(2)}</div>
+              <div style="font-size:12.5px; font-weight:800; color:#f8fafc; margin-top:2px;">
+                ${item.userName} <span style="color:#22d3ee;">(ID: ${item.uid})</span>
+              </div>
+            </div>
+            <span class="badge ${stClass}">${item.status}</span>
+          </div>
+
+          <div class="req-meta">
+            <div><strong>Req ID:</strong> ${item.depositId} • <strong>Date & Time:</strong> ${item.date}</div>
+            <div><strong>Network:</strong> ${item.method}</div>
+            <div><strong>TxID / Ref:</strong> <span style="color:#38bdf8;">${item.txId}</span></div>
+          </div>
+
+          ${isPending ? `
+            <div class="action-row">
+              <button class="btn btn-approve" onclick="approveDepositItem(${idx})">
+                <i class="fa-solid fa-check"></i> Approve & Add $${item.amount.toFixed(2)}
+              </button>
+              <button class="btn btn-reject" onclick="rejectDepositItem(${idx})">
+                <i class="fa-solid fa-xmark"></i> Reject
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function approveDepositItem(index) {
+    const items = getAllDepositItems();
+    const item = items[index];
+    if (!item || item.status !== 'Pending') return;
+
+    const uid = item.uid;
+    const amt = Number(item.amount || 0);
+    const userObj = usersMap[uid];
+
+    if (!userObj) {
+      showToast(`User ${uid} not found in Realtime Database!`);
+      return;
+    }
+
+    const currentBal = Number(userObj.balance || 0);
+    const newBal = +(currentBal + amt).toFixed(2);
+    const now = nowStr();
+
+    const updatedDeposits = Array.isArray(userObj.deposits) ? [...userObj.deposits] : [];
+    let matchedDep = false;
+    for (let i = 0; i < updatedDeposits.length; i++) {
+      if (updatedDeposits[i] && (updatedDeposits[i].id === item.depositId || i === item.depIndex)) {
+        updatedDeposits[i] = { ...updatedDeposits[i], status: 'Approved' };
+        matchedDep = true;
+      }
+    }
+    if (!matchedDep) {
+      updatedDeposits.push({
+        id: item.depositId,
+        method: item.method,
+        amount: amt,
+        ref: item.txId,
+        status: 'Approved',
+        date: item.date || now
+      });
+    }
+
+    const updatedTxs = Array.isArray(userObj.transactions) ? [...userObj.transactions] : [];
+    updatedTxs.push({
+      id: 'TX-' + Date.now().toString().slice(-5),
+      type: 'Deposit Approved',
+      amount: amt,
+      note: `${item.method} (${item.depositId}) Approved`,
+      status: 'Approved',
+      date: now
+    });
+
+    try {
+      await rtdb.ref(`users/${uid}`).update({
+        balance: newBal,
+        deposits: updatedDeposits,
+        transactions: updatedTxs
+      });
+
+      if (item.notifKey) {
+        await rtdb.ref(`adminNotifications/${item.notifKey}`).update({
+          status: 'Approved',
+          approvedAt: now
+        });
+      }
+
+      showToast(`Approved +$${amt.toFixed(2)} for ${userObj.name}!`);
+    } catch (err) {
+      showToast('Failed to approve! Check Firebase Database rules.');
+    }
+  }
+
+  async function rejectDepositItem(index) {
+    const items = getAllDepositItems();
+    const item = items[index];
+    if (!item || item.status !== 'Pending') return;
+
+    const uid = item.uid;
+    const userObj = usersMap[uid];
+
+    try {
+      if (userObj && Array.isArray(userObj.deposits)) {
+        const updatedDeposits = userObj.deposits.map((d, i) =>
+          (d && (d.id === item.depositId || i === item.depIndex)) ? { ...d, status: 'Rejected' } : d
+        );
+        await rtdb.ref(`users/${uid}/deposits`).set(updatedDeposits);
+      }
+      if (item.notifKey) {
+        await rtdb.ref(`adminNotifications/${item.notifKey}`).update({ status: 'Rejected' });
+      }
+      showToast(`Deposit ${item.depositId} rejected.`);
+    } catch (err) {
+      showToast('Error rejecting deposit.');
+    }
+  }
+
+  /* =========================================================
+     RENDER & HANDLE WITHDRAWALS (APPROVE / REJECT + REFUND)
+     ========================================================= */
+  function renderWithdrawalsList() {
+    const container = document.getElementById('withdrawalsList');
+    const items = getAllWithdrawalItems();
+
+    if (!items.length) {
+      container.innerHTML = `<div class="empty-msg">No withdrawal requests found in Firebase.</div>`;
+      return;
+    }
+
+    container.innerHTML = items.map((item, idx) => {
+      const stClass = item.status === 'Approved' ? 'b-approved' : (item.status === 'Rejected' ? 'b-rejected' : 'b-pending');
+      const isPending = item.status === 'Pending';
+
+      return `
+        <div class="req-item wd-card">
+          <div class="req-top">
+            <div>
+              <div class="req-amount wd">-$${item.amount.toFixed(2)}</div>
+              <div style="font-size:12.5px; font-weight:800; color:#f8fafc; margin-top:2px;">
+                ${item.userName} <span style="color:#22d3ee;">(ID: ${item.uid})</span>
+              </div>
+            </div>
+            <span class="badge ${stClass}">${item.status}</span>
+          </div>
+
+          <div class="req-meta">
+            <div><strong>Req ID:</strong> ${item.wdId} • <strong>Date & Time:</strong> ${item.date}</div>
+            <div><strong>Network:</strong> ${item.method}</div>
+            <div>
+              <strong>Receiving Wallet:</strong><br/>
+              <span class="addr-pill" onclick="copyAddr('${item.address}')">
+                ${item.address} <i class="fa-regular fa-copy"></i>
+              </span>
+            </div>
+          </div>
+
+          ${isPending ? `
+            <div class="action-row">
+              <button class="btn btn-approve" onclick="approveWithdrawalItem(${idx})">
+                <i class="fa-solid fa-check"></i> Approve Payout
+              </button>
+              <button class="btn btn-reject" onclick="rejectWithdrawalItem(${idx})">
+                <i class="fa-solid fa-rotate-left"></i> Reject & Refund
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function approveWithdrawalItem(index) {
+    const items = getAllWithdrawalItems();
+    const item = items[index];
+    if (!item || item.status !== 'Pending') return;
+
+    const uid = item.uid;
+    const userObj = usersMap[uid];
+    if (!userObj || !Array.isArray(userObj.withdrawals)) return;
+
+    const now = nowStr();
+    const updatedWds = userObj.withdrawals.map((w, i) =>
+      (w && (w.id === item.wdId || i === item.wdIndex)) ? { ...w, status: 'Approved', approvedAt: now } : w
+    );
+
+    const updatedTxs = Array.isArray(userObj.transactions) ? [...userObj.transactions] : [];
+    updatedTxs.push({
+      id: 'TX-' + Date.now().toString().slice(-5),
+      type: 'Withdrawal Approved',
+      amount: -item.amount,
+      note: `${item.method} (${item.wdId}) Paid Out`,
+      status: 'Approved',
+      date: now
+    });
+
+    try {
+      await rtdb.ref(`users/${uid}`).update({
+        withdrawals: updatedWds,
+        transactions: updatedTxs
+      });
+      showToast(`Withdrawal ${item.wdId} ($${item.amount.toFixed(2)}) marked Approved!`);
+    } catch (err) {
+      showToast('Failed to approve withdrawal.');
+    }
+  }
+
+  async function rejectWithdrawalItem(index) {
+    const items = getAllWithdrawalItems();
+    const item = items[index];
+    if (!item || item.status !== 'Pending') return;
+
+    const uid = item.uid;
+    const userObj = usersMap[uid];
+    if (!userObj || !Array.isArray(userObj.withdrawals)) return;
+
+    const now = nowStr();
+    const refundedBal = +(Number(userObj.balance || 0) + item.amount).toFixed(2);
+
+    const updatedWds = userObj.withdrawals.map((w, i) =>
+      (w && (w.id === item.wdId || i === item.wdIndex)) ? { ...w, status: 'Rejected' } : w
+    );
+
+    const updatedTxs = Array.isArray(userObj.transactions) ? [...userObj.transactions] : [];
+    updatedTxs.push({
+      id: 'TX-' + Date.now().toString().slice(-5),
+      type: 'Withdrawal Refund',
+      amount: item.amount,
+      note: `Rejected ${item.wdId} — Refunded to Wallet`,
+      status: 'Approved',
+      date: now
+    });
+
+    try {
+      await rtdb.ref(`users/${uid}`).update({
+        balance: refundedBal,
+        withdrawals: updatedWds,
+        transactions: updatedTxs
+      });
+      showToast(`Rejected & refunded $${item.amount.toFixed(2)} to ${userObj.name}!`);
+    } catch (err) {
+      showToast('Failed to reject withdrawal.');
+    }
+  }
+
+  /* =========================================================
+     RENDER USERS, PROFILES, DATES, TIMES & BALANCE CONTROLS
+     ========================================================= */
+  function fallbackAvatar(name) {
+    const ini = (name || 'U').trim().substring(0, 2).toUpperCase();
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#1a8cff"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold" font-size="28">${ini}</text></svg>`
+    );
+  }
+
+  function renderUsersList() {
+    const container = document.getElementById('usersList');
+    const q = (document.getElementById('userSearchInput').value || '').trim().toLowerCase();
+
+    const list = Object.values(usersMap || {}).filter(u => {
+      if (!u) return false;
+      if (!q) return true;
+      return (
+        String(u.userId || '').toLowerCase().includes(q) ||
+        String(u.name || '').toLowerCase().includes(q) ||
+        String(u.email || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-msg">No matching users found.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(u => {
+      const uid = String(u.userId);
+      const bal = Number(u.balance || 0);
+      const avSrc = (u.avatar && u.avatar.startsWith('data:')) ? u.avatar : fallbackAvatar(u.name);
+
+      return `
+        <div class="user-row">
+          <div class="user-head">
+            <img src="${avSrc}" alt="User" class="user-avatar" />
+            <div class="user-info-col">
+              <div class="user-name">
+                <span>${u.name || 'Unnamed User'}</span>
+                <span class="vip-tag">${u.vipLevel || 'VIP 1'}</span>
+              </div>
+              <div class="user-id">ID: ${uid} • ${u.email || '-'}</div>
+              <div class="user-time"><i class="fa-regular fa-clock"></i> Reg: ${u.regDate || 'N/A'}</div>
+            </div>
+            <div class="user-bal">
+              $${bal.toFixed(2)}
+              <div style="margin-top:4px;">
+                <button class="btn btn-profile" onclick="openUserProfileModal('${uid}')">
+                  <i class="fa-solid fa-id-card"></i> Profile
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bal-controls">
+            <input type="number" id="balAmt_${uid}" class="bal-input" placeholder="Amount" min="0" step="0.01" value="50" />
+            <button class="btn btn-add" onclick="addUserBalance('${uid}')">
+              <i class="fa-solid fa-plus"></i> Add
+            </button>
+            <button class="btn btn-set" onclick="setExactUserBalance('${uid}')">
+              Set Exact
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openUserProfileModal(uid) {
+    const u = usersMap[uid];
+    if (!u) return;
+
+    const deps = Array.isArray(u.deposits) ? u.deposits : [];
+    const wds = Array.isArray(u.withdrawals) ? u.withdrawals : [];
+    const txs = Array.isArray(u.transactions) ? u.transactions : [];
+
+    document.getElementById('profModalTitle').innerHTML = `<i class="fa-solid fa-user-shield" style="color:#38bdf8;"></i> ${u.name || 'User'} (${uid})`;
+    document.getElementById('profModalBody').innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-box"><span>User ID</span><strong>${uid}</strong></div>
+        <div class="detail-box"><span>Current Balance</span><strong style="color:#4ade80;">$${Number(u.balance || 0).toFixed(2)}</strong></div>
+        <div class="detail-box"><span>Email Address</span><strong>${u.email || '-'}</strong></div>
+        <div class="detail-box"><span>VIP Tier</span><strong style="color:#fbbf24;">${u.vipLevel || 'VIP 1'}</strong></div>
+        <div class="detail-box"><span>Registered Date & Time</span><strong>${u.regDate || 'N/A'}</strong></div>
+        <div class="detail-box"><span>Password</span><strong>${u.password || '******'}</strong></div>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; margin:10px 0 6px; color:#cbd5e1;">Deposit History (${deps.length})</div>
+      ${deps.length ? deps.slice().reverse().map(d => `
+        <div class="mini-rec">
+          <div><strong>${d.method || 'USDT'}</strong><div style="color:#94a3b8; font-size:10.5px;">${d.date || '-'} • ${d.id || ''}</div></div>
+          <div style="text-align:right;"><strong style="color:#4ade80;">+$${Number(d.amount || 0).toFixed(2)}</strong><div style="font-size:10px; color:#fbbf24;">${d.status}</div></div>
+        </div>
+      `).join('') : '<div style="font-size:11px; color:#94a3b8; margin-bottom:8px;">No deposits yet.</div>'}
+
+      <div style="font-size:12px; font-weight:800; margin:10px 0 6px; color:#cbd5e1;">Withdrawal History (${wds.length})</div>
+      ${wds.length ? wds.slice().reverse().map(w => `
+        <div class="mini-rec">
+          <div><strong>${w.method || 'USDT'}</strong><div style="color:#94a3b8; font-size:10.5px;">${w.date || '-'} • ${w.address || ''}</div></div>
+          <div style="text-align:right;"><strong style="color:#fb923c;">-$${Number(w.amount || 0).toFixed(2)}</strong><div style="font-size:10px; color:#fbbf24;">${w.status}</div></div>
+        </div>
+      `).join('') : '<div style="font-size:11px; color:#94a3b8; margin-bottom:8px;">No withdrawals yet.</div>'}
+
+      <div style="font-size:12px; font-weight:800; margin:10px 0 6px; color:#cbd5e1;">Recent Transactions (${txs.length})</div>
+      ${txs.length ? txs.slice(-6).reverse().map(t => `
+        <div class="mini-rec">
+          <div><strong>${t.type || 'Tx'}</strong><div style="color:#94a3b8; font-size:10.5px;">${t.date || '-'}</div></div>
+          <strong style="color:${Number(t.amount || 0) >= 0 ? '#4ade80' : '#f87171'};">${Number(t.amount || 0) >= 0 ? '+$' + Number(t.amount || 0).toFixed(2) : '-$' + Math.abs(Number(t.amount || 0)).toFixed(2)}</strong>
+        </div>
+      `).join('') : '<div style="font-size:11px; color:#94a3b8;">No transactions recorded.</div>'}
+    `;
+
+    document.getElementById('profileModal').classList.add('open');
+  }
+
+  function closeProfileModal() {
+    document.getElementById('profileModal').classList.remove('open');
+  }
+
+  async function addUserBalance(uid) {
+    const inp = document.getElementById(`balAmt_${uid}`);
+    const addAmt = parseFloat(inp.value);
+    if (isNaN(addAmt) || addAmt <= 0) {
+      showToast('Enter a positive amount to add!');
+      return;
+    }
+    const u = usersMap[uid];
+    if (!u) return;
+
+    const oldBal = Number(u.balance || 0);
+    const newBal = +(oldBal + addAmt).toFixed(2);
+    const txs = Array.isArray(u.transactions) ? [...u.transactions] : [];
+    txs.push({
+      id: 'TX-' + Date.now().toString().slice(-5),
+      type: 'Admin Credit',
+      amount: addAmt,
+      note: `Added $${addAmt.toFixed(2)} via Admin Panel`,
+      date: nowStr()
+    });
+
+    try {
+      await rtdb.ref(`users/${uid}`).update({ balance: newBal, transactions: txs });
+      showToast(`Added +$${addAmt.toFixed(2)} to ${u.name}!`);
+    } catch (err) {
+      showToast('Failed to add balance!');
+    }
+  }
+
+  async function setExactUserBalance(uid) {
+    const inp = document.getElementById(`balAmt_${uid}`);
+    const exactAmt = parseFloat(inp.value);
+    if (isNaN(exactAmt) || exactAmt < 0) {
+      showToast('Enter a valid balance (0 or more)!');
+      return;
+    }
+    const u = usersMap[uid];
+    if (!u) return;
+
+    const newBal = +exactAmt.toFixed(2);
+    try {
+      await rtdb.ref(`users/${uid}`).update({ balance: newBal });
+      showToast(`${u.name}'s balance set to $${newBal.toFixed(2)}`);
+    } catch (err) {
+      showToast('Failed to set balance!');
+    }
+  }
+
+  // Real-time Firebase Listeners
+  rtdb.ref('users').on('value', snap => {
+    usersMap = snap.val() || {};
+    updateStats();
+    renderDepositsList();
+    renderWithdrawalsList();
+    renderUsersList();
+  });
+
+  rtdb.ref('adminNotifications').on('value', snap => {
+    notificationsMap = snap.val() || {};
+    updateStats();
+    renderDepositsList();
+  });
+</script>
+</body>
+</html>
